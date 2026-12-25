@@ -191,6 +191,8 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                 auto data = GetPlayerData(player);
                 if (data == nullptr || data->fields.Disconnected) continue;
 
+                State.rpcQueue.push(new RpcProtectPlayer(player, PlayerSelection(player), GetPlayerOutfit(GetPlayerData(player))->fields.ColorId));
+
                 // Teleport both Impostors and Crewmates to the same random vent
                 //if (hasVent) {
                     //State.rpcQueue.push(new RpcSnapTo(player, randomVentPos));
@@ -1071,22 +1073,14 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
   if (IsInLobby() && target == *Game::pLocalPlayer)
     return;
 
-  if (ShieldFarmingAllowed && IsHost() && target != nullptr) {
+  if (ShieldFarmingAllowed && IsHost() && IsInGame() && target != nullptr) {
     auto targetData = GetPlayerData(target);
         if (targetData == nullptr || targetData->fields.IsDead || PlayerIsImpostor(targetData)) return;
 
-    if (target->fields.protectedByGuardianId > -1)
-      app::PlayerControl_RpcMurderPlayer(__this, target, false, method);
-    else
       State.rpcQueue.push(
           new RpcProtectPlayer(target, PlayerSelection(target),
                                GetPlayerOutfit(targetData)->fields.ColorId));
-
-    // State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target),
-    // GetPlayerOutfit(targetData)->fields.ColorId));
-    // if ((((int)resultFlags &
-    // (int)app::MurderResultFlags__Enum::FailedProtected) != 0))
-    // app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
+    app::PlayerControl_RpcMurderPlayer(__this, target, false, method);
     return;
   }
 
@@ -1101,6 +1095,18 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
     try {
         if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
         
+  if (ShieldFarmingAllowed && IsHost() && IsInGame() && target != nullptr) {
+    auto targetData = GetPlayerData(target);
+        if (targetData == nullptr || targetData->fields.IsDead || PlayerIsImpostor(targetData)) return;
+
+      State.rpcQueue.push(
+          new RpcProtectPlayer(target, PlayerSelection(target),
+                               GetPlayerOutfit(targetData)->fields.ColorId));
+
+    app::PlayerControl_MurderPlayer(__this, target, MurderResultFlags__Enum::FailedProtected, method);
+    return;
+  }
+
         if (static_cast<int32_t>(resultFlags) & static_cast<int32_t>(MurderResultFlags__Enum::FailedError)) {
             app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
 
@@ -1391,13 +1397,6 @@ void dPlayerControl_HandleRpc(PlayerControl* __this, uint8_t callId, MessageRead
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_HandleRpc executed", false);
     int32_t pos = reader->fields._position, head = reader->fields.readHead;
     try {
-        if(ShieldFarmingAllowed && IsHost()) {
-          if (callId == (uint8_t)app::RpcCalls__Enum::Exiled ||
-              callId == (uint8_t)app::RpcCalls__Enum::ReportDeadBody ||
-              callId == (uint8_t)app::RpcCalls__Enum::StartMeeting ||
-              callId == (uint8_t)app::RpcCalls__Enum::MurderPlayer)
-            return;
-        }
         if (State.IgnoreRPCs && callId != (uint8_t)RpcCalls__Enum::CheckName && callId != (uint8_t)RpcCalls__Enum::CheckColor && callId != (uint8_t)RpcCalls__Enum::SendChat)
             return;
         HandleRpc(__this, callId, reader);
