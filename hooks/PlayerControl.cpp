@@ -176,7 +176,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
 
         // apply first shields
         auto localPlayer = *app::PlayerControl__TypeInfo->static_fields->LocalPlayer;
-        if (!onceAppliedShieldsStart && ShieldFarmingAllowed && localPlayer !== nullptr && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
+        if (!onceAppliedShieldsStart && ShieldFarmingAllowed && localPlayer != nullptr && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
             onceAppliedShieldsStart = true;
 
             for (auto player : GetAllPlayerControl()) {
@@ -1066,7 +1066,7 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
         if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
         
         auto targetData = GetPlayerData(target);
-        if(ShieldFarmingAllowed && IsHost() && targetData !== nullptr && !target->fields.IsDead) {
+        if(ShieldFarmingAllowed && IsHost() && targetData != nullptr && !targetData->fields.IsDead) {
           bool isCrew =
               (targetData != nullptr && !PlayerIsImpostor(targetData));
           bool isProtectedHit =
