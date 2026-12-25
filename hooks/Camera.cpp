@@ -9,7 +9,7 @@ static bool refreshChat = true;
 
 Vector3 dCamera_ScreenToWorldPoint(Camera* __this, Vector3 position, MethodInfo* method)
 {
-	if (State.ShowHookLogs) Log.HookDebug("Hook dCamera_ScreenToWorldPoint executed", false);
+	//if (State.ShowHookLogs) Log.HookDebug("Hook dCamera_ScreenToWorldPoint executed", false);
 	/*try {
 		if (!State.PanicMode && (State.GameLoaded || IsInLobby()))
 		{

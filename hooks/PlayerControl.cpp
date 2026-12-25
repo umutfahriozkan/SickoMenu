@@ -1008,7 +1008,7 @@ void dPlayerControl_RpcSyncSettings(PlayerControl* __this, Byte__Array* optionsB
 }
 
 bool dPlayerControl_get_CanMove(PlayerControl* __this, MethodInfo* method) {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_get_CanMove executed", false);
+    //if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_get_CanMove executed", false);
 
     try {
         if (__this == NULL || GetPlayerData(__this) == NULL || __this->fields.MyPhysics == NULL) return false;
@@ -1077,7 +1077,7 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
     State.rpcQueue.push(new RpcProtectPlayer(
         target, PlayerSelection(target),
         GetPlayerOutfit(GetPlayerData(target))->fields.ColorId));
-    if (target->fields.protectedByGuardianId > -1) PlayerControl_RpcMurderPlayer(__this, target, didSucceed, method);
+    if (target->fields.protectedByGuardianId > -1) PlayerControl_RpcMurderPlayer(__this, target, false, method);
     return;
   }
 
@@ -1448,7 +1448,7 @@ void dPlayerControl_HandleRpc(PlayerControl* __this, uint8_t callId, MessageRead
 
 void dRenderer_set_enabled(Renderer* __this, bool value, MethodInfo* method)
 {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dRenderer_set_enabled executed", false);
+    //if (State.ShowHookLogs) Log.HookDebug("Hook dRenderer_set_enabled executed", false);
     try {//If we're already rendering it, lets skip checking if we should
         if (!State.PanicMode) {
             if ((IsInGame() || IsInLobby()) && !value && State.ShowGhosts && __this != nullptr)
@@ -1488,7 +1488,7 @@ void dRenderer_set_enabled(Renderer* __this, bool value, MethodInfo* method)
 
 void dGameObject_SetActive(GameObject* __this, bool value, MethodInfo* method)
 {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dGameObject_SetActive executed", false);
+    //if (State.ShowHookLogs) Log.HookDebug("Hook dGameObject_SetActive executed", false);
     try {
         if (!State.PanicMode && (IsInGame() || IsInLobby()) && !value) {
             //If we're already rendering it, lets skip checking if we should
