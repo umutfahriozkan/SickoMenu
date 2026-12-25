@@ -1073,9 +1073,8 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
 
     Log.HookDebug("Hook dPlayerControl_RpcMurderPlayer executed", false);
   if (ShieldFarmingAllowed && IsHost()) {
-    bool aah = target->fields.protectedByGuardianId > -1;
-    RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
-    if (aah) PlayerControl_RpcMurderPlayer(__this, target, false, method);
+    if (target->fields.protectedByGuardianId > -1) PlayerControl_RpcMurderPlayer(__this, target, false, method);
+    else RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
     return;
   }
 
@@ -1089,7 +1088,10 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
         if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
         
     if (ShieldFarmingAllowed && IsHost()) {
-        if (resultFlags == app::MurderResultFlags__Enum::FailedProtected) app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
+        if (resultFlags == app::MurderResultFlags__Enum::FailedProtected) {
+            RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
+            app::PlayerControl_MurderPlayer(__this, target, resultFlags, method)
+        };
         return;
     }
 
@@ -1227,15 +1229,24 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
         PlayerControl_CmdReportDeadBody(*Game::pLocalPlayer, GetPlayerData(target), nullptr);
     }
 }
+/*
+host:
+CmdCheckMurder
+CheckMurder
+RpcMurderPlayer
+MurderPlayer
 
+non-host
+CheckMurder
+RpcMurderPlayer
+MurderPlayer
+*/
 void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method)
 {
     Log.HookDebug("Hook dPlayerControl_CmdCheckMurder executed", false);
 
   if (ShieldFarmingAllowed && IsHost()) {
-    bool aah = target->fields.protectedByGuardianId > -1;
-    RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
-    if (aah) PlayerControl_CmdCheckMurder(__this, target, method);
+    PlayerControl_CmdCheckMurder(__this, target, method);
     return;
   }
 
@@ -1279,9 +1290,7 @@ void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, Me
     
     Log.HookDebug("Hook dPlayerControl_CheckMurder executed", false);
   if (ShieldFarmingAllowed && IsHost()) {
-    bool aah = target->fields.protectedByGuardianId > -1;
-    RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
-    if (aah) PlayerControl_CheckMurder(__this, target, method);
+    PlayerControl_CheckMurder(__this, target, method);
     return;
   }
 
