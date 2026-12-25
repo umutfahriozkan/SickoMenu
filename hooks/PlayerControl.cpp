@@ -1071,6 +1071,7 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
                                     bool didSucceed,
                                     MethodInfo *method) {
 
+    Log.HookDebug("Hook dPlayerControl_RpcMurderPlayer executed", false);
   if (ShieldFarmingAllowed && IsHost()) {
     bool aah = target->fields.protectedByGuardianId > -1;
     RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
@@ -1083,7 +1084,7 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
 
 void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, MurderResultFlags__Enum resultFlags, MethodInfo* method)
 {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_MurderPlayer executed", false);
+    Log.HookDebug("Hook dPlayerControl_MurderPlayer executed", false);
     try {
         if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
         
@@ -1229,7 +1230,7 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
 
 void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method)
 {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_CmdCheckMurder executed", false);
+    Log.HookDebug("Hook dPlayerControl_CmdCheckMurder executed", false);
 
   if (ShieldFarmingAllowed && IsHost()) {
     bool aah = target->fields.protectedByGuardianId > -1;
@@ -1275,6 +1276,8 @@ void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target,
 }
 
 void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method) { 
+    
+    Log.HookDebug("Hook dPlayerControl_CheckMurder executed", false);
   if (ShieldFarmingAllowed && IsHost()) {
     bool aah = target->fields.protectedByGuardianId > -1;
     RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
@@ -1389,6 +1392,7 @@ void dPlayerControl_HandleRpc(PlayerControl* __this, uint8_t callId, MessageRead
     int32_t pos = reader->fields._position, head = reader->fields.readHead;
     try {
         if(ShieldFarmingAllowed && IsHost()) {
+            
           if (callId == (uint8_t)app::RpcCalls__Enum::Exiled || callId == (uint8_t)app::RpcCalls__Enum::ReportDeadBody || callId == (uint8_t)app::RpcCalls__Enum::StartMeeting) return;
           
           
