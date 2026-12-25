@@ -1292,6 +1292,15 @@ void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target,
 }
 
 void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method) {
+    if (ShieldFarmingAllowed && IsHost()) {
+        if (resultFlags == app::MurderResultFlags__Enum::FailedProtected || target->fields.protectedByGuardianId > -1) {
+            RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
+            app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
+        };
+        RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
+        return;
+    };
+
     // NOTE: This is unused in official Innersloth servers under normal protocol (+0)
     if (!IsHost() || IsInLobby()) {
         if (State.SafeMode && State.Enable_SMAC && State.SMAC_CheckMurder) SMAC_OnCheatDetected(__this, "Abnormal Murder Player");
