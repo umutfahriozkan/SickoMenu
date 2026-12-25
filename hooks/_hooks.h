@@ -36,7 +36,7 @@ void dPlainDoor_SetDoorway(PlainDoor* __this, bool open, MethodInfo* method);
 void dPlayerControl_CompleteTask(PlayerControl* __this, uint32_t idx, MethodInfo* method);
 void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method);
 bool dPlayerControl_get_CanMove(PlayerControl* __this, MethodInfo* method);
-void dPlayerControl_RpcMurderPlayer(PlayerControl* __this, PlayerControl* target, MurderResultFlags__Enum resultFlags, MethodInfo* method);
+void dPlayerControl_RpcMurderPlayer(PlayerControl* __this, PlayerControl* target, bool didSucceed, MethodInfo* method);
 void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, MurderResultFlags__Enum resultFlags, MethodInfo* method);
 void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method);
 void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method);

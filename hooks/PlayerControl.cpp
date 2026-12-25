@@ -1066,7 +1066,7 @@ void dPlayerControl_OnGameStart(PlayerControl* __this, MethodInfo* method) {
 
 void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
                                     PlayerControl *target,
-                                    MurderResultFlags__Enum resultFlags,
+                                    bool didSucceed,
                                     MethodInfo *method) {
   if (IsInLobby() && target == *Game::pLocalPlayer)
     return;
@@ -1076,7 +1076,7 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
         if (targetData == nullptr || targetData->fields.IsDead || PlayerIsImpostor(targetData)) return;
 
     if (target->fields.protectedByGuardianId > -1)
-      app::PlayerControl_MurderPlayer(__this, target, app::MurderResultFlags__Enum::FailedProtected, method);
+      app::PlayerControl_MurderPlayer(__this, target, false, method);
     else
       State.rpcQueue.push(
           new RpcProtectPlayer(target, PlayerSelection(target),
@@ -1091,7 +1091,7 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
   }
 
 
-    PlayerControl_RpcMurderPlayer(__this, target, resultFlags, method);
+    PlayerControl_RpcMurderPlayer(__this, target, didSucceed, method);
 
 }
 
