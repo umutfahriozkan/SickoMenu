@@ -1077,10 +1077,7 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
             if (isCrew) {
               State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(targetData)->fields.ColorId));
             }
-          if ((((int)resultFlags & (int)app::MurderResultFlags__Enum::FailedProtected) == 0)) {
-            app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
-            return;
-          }
+          if ((((int)resultFlags & (int)app::MurderResultFlags__Enum::FailedProtected) == 0)) app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
           return;
         }
         
@@ -1263,7 +1260,7 @@ void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, Me
         uint8_t targetColor = GetPlayerOutfit(GetPlayerData(target))->fields.ColorId;
 
         State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), targetColor));
-        if (target->fields.protectedByGuardianId > -1) goto end;
+        if (target->fields.protectedByGuardianId > -1) PlayerControl_CheckMurder(__this, target, method);
         return;
     }
 
@@ -1289,7 +1286,7 @@ void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, Me
             // Show failed murder
         }
     }
-end:
+
     PlayerControl_CheckMurder(__this, target, method);
 }
 
