@@ -195,8 +195,6 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                 //if (hasVent) {
                     //State.rpcQueue.push(new RpcSnapTo(player, randomVentPos));
                 //}
-
-                    State.rpcQueue.push(new RpcProtectPlayer(player, PlayerSelection(player), GetPlayerOutfit(GetPlayerData(player))->fields.ColorId));
             }
         }
       };
@@ -1076,28 +1074,14 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
         if(ShieldFarmingAllowed && IsHost() && targetData != nullptr && !targetData->fields.IsDead) {
           bool isCrew =
               (targetData != nullptr && !PlayerIsImpostor(targetData));
-          bool isProtectedHit =
-              (target->fields.protectedByGuardianId > -1) ||
-              (((int)resultFlags &
-                (int)app::MurderResultFlags__Enum::FailedProtected) != 0);
-
-          uint8_t targetColor = GetPlayerOutfit(targetData)->fields.ColorId;
-
-          if (isProtectedHit) {
             if (isCrew) {
-              State.rpcQueue.push(
-                  new RpcProtectPlayer(target, PlayerSelection(target), targetColor));
+              State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(targetData)->fields.ColorId));
             }
-            app::PlayerControl_MurderPlayer(__this, target, resultFlags,
-                                            method);
-            return;
-          } else {
-            if (isCrew) {
-              State.rpcQueue.push(
-                  new RpcProtectPlayer(target, PlayerSelection(target), targetColor));
-            }
+          if ((((int)resultFlags & (int)app::MurderResultFlags__Enum::FailedProtected) == 0)) {
+            app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
             return;
           }
+          return;
         }
         
         if (static_cast<int32_t>(resultFlags) & static_cast<int32_t>(MurderResultFlags__Enum::FailedError)) {
@@ -1275,6 +1259,14 @@ void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target,
 }
 
 void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method) {
+    if(ShieldFarmingAllowed && IsHost()) {
+        uint8_t targetColor = GetPlayerOutfit(GetPlayerData(target))->fields.ColorId;
+
+        State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), targetColor));
+        if (target->fields.protectedByGuardianId > -1) goto end;
+        return;
+    }
+
     // NOTE: This is unused in official Innersloth servers under normal protocol (+0)
     if (!IsHost() || IsInLobby()) {
         if (State.SafeMode && State.Enable_SMAC && State.SMAC_CheckMurder) SMAC_OnCheatDetected(__this, "Abnormal Murder Player");
@@ -1297,6 +1289,7 @@ void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, Me
             // Show failed murder
         }
     }
+end:
     PlayerControl_CheckMurder(__this, target, method);
 }
 
@@ -1383,7 +1376,7 @@ void dPlayerControl_HandleRpc(PlayerControl* __this, uint8_t callId, MessageRead
     int32_t pos = reader->fields._position, head = reader->fields.readHead;
     try {
         if(ShieldFarmingAllowed && IsHost()) {
-            if (callId == (uint8_t)app::RpcCalls__Enum::ReportDeadBody || callId == (uint8_t)app::RpcCalls__Enum::StartMeeting) return;
+            if (callId == (uint8_t)app::RpcCalls__Enum::ReportDeadBody || callId == (uint8_t)app::RpcCalls__Enum::StartMeeting || callId == (uint8_t)app::RpcCalls__Enum::MurderPlayer) return;
         }
         if (State.IgnoreRPCs && callId != (uint8_t)RpcCalls__Enum::CheckName && callId != (uint8_t)RpcCalls__Enum::CheckColor && callId != (uint8_t)RpcCalls__Enum::SendChat)
             return;
