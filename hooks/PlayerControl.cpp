@@ -1089,8 +1089,8 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
         
     if (ShieldFarmingAllowed && IsHost()) {
         if (resultFlags == app::MurderResultFlags__Enum::FailedProtected) {
-            RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
             app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
+            RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
         };
         return;
     }
