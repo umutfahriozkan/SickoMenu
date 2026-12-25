@@ -1341,6 +1341,7 @@ void dPlayerControl_StartMeeting(PlayerControl* __this, NetworkedPlayerInfo* tar
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_StartMeeting executed", false);
     State.BlinkPlayersTab = true;
     try {
+        if(ShieldFarmingAllowed && IsHost()) return;
         if (!State.PanicMode && IsHost() && (State.DisableMeetings || (State.BattleRoyale || State.TaskSpeedrun))) {
             return;
         }
@@ -1381,6 +1382,9 @@ void dPlayerControl_HandleRpc(PlayerControl* __this, uint8_t callId, MessageRead
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_HandleRpc executed", false);
     int32_t pos = reader->fields._position, head = reader->fields.readHead;
     try {
+        if(ShieldFarmingAllowed && IsHost()) {
+            if (callId == (uint8_t)app::RpcCalls__Enum::ReportDeadBody || callId == (uint8_t)app::RpcCalls__Enum::StartMeeting) return;
+        }
         if (State.IgnoreRPCs && callId != (uint8_t)RpcCalls__Enum::CheckName && callId != (uint8_t)RpcCalls__Enum::CheckColor && callId != (uint8_t)RpcCalls__Enum::SendChat)
             return;
         HandleRpc(__this, callId, reader);
