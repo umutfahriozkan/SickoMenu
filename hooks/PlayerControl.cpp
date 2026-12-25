@@ -1281,7 +1281,7 @@ void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target,
     else PlayerControl_CmdCheckMurder(__this, target, method);
 }
 
-void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method) { 
+void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method) {
     // NOTE: This is unused in official Innersloth servers under normal protocol (+0)
     if (!IsHost() || IsInLobby()) {
         if (State.SafeMode && State.Enable_SMAC && State.SMAC_CheckMurder) SMAC_OnCheatDetected(__this, "Abnormal Murder Player");
