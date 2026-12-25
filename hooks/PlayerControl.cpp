@@ -1093,7 +1093,7 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
                 RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
                 app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
             };
-            RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
+            if(target->fields.protectedByGuardianId == -1) RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
             return;
         };
 
