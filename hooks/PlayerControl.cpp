@@ -1072,14 +1072,14 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
         
         auto targetData = GetPlayerData(target);
         if(ShieldFarmingAllowed && IsHost() && targetData != nullptr && !targetData->fields.IsDead) {
-          bool isCrew =
-              (targetData != nullptr && !PlayerIsImpostor(targetData));
-            if (isCrew) {
-              State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(targetData)->fields.ColorId));
-            }
-          if ((((int)resultFlags & (int)app::MurderResultFlags__Enum::FailedProtected) != 0)) app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
+
+            if(target->fields.protectedByGuardianId > -1) app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
+            else State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(targetData)->fields.ColorId));
+
+             // State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(targetData)->fields.ColorId));
+          //if ((((int)resultFlags & (int)app::MurderResultFlags__Enum::FailedProtected) != 0)) app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
           return;
-        }
+        }   
         
         if (static_cast<int32_t>(resultFlags) & static_cast<int32_t>(MurderResultFlags__Enum::FailedError)) {
             app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
@@ -1286,7 +1286,6 @@ void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, Me
             // Show failed murder
         }
     }
-
     PlayerControl_CheckMurder(__this, target, method);
 }
 
