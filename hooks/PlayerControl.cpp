@@ -1064,22 +1064,42 @@ void dPlayerControl_OnGameStart(PlayerControl* __this, MethodInfo* method) {
     PlayerControl_OnGameStart(__this, method);
 }
 
+void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
+                                    PlayerControl *target,
+                                    MurderResultFlags__Enum resultFlags,
+                                    MethodInfo *method) {
+  if (IsInLobby() && target == *Game::pLocalPlayer)
+    return;
+
+  if (ShieldFarmingAllowed && IsHost() && target != nullptr) {
+    auto targetData = GetPlayerData(target);
+        if (targetData == nullptr || targetData->fields.IsDead || PlayerIsImpostor(targetData)) return;
+
+    if (target->fields.protectedByGuardianId > -1)
+      app::PlayerControl_MurderPlayer(__this, target, app::MurderResultFlags__Enum::FailedProtected, method);
+    else
+      State.rpcQueue.push(
+          new RpcProtectPlayer(target, PlayerSelection(target),
+                               GetPlayerOutfit(targetData)->fields.ColorId));
+
+    // State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target),
+    // GetPlayerOutfit(targetData)->fields.ColorId));
+    // if ((((int)resultFlags &
+    // (int)app::MurderResultFlags__Enum::FailedProtected) != 0))
+    // app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
+    return;
+  }
+
+
+    PlayerControl_RpcMurderPlayer(__this, target, resultFlags, method);
+
+}
+
 void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, MurderResultFlags__Enum resultFlags, MethodInfo* method)
 {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_MurderPlayer executed", false);
     try {
         if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
-        
-        auto targetData = GetPlayerData(target);
-        if(ShieldFarmingAllowed && IsHost() && targetData != nullptr && !targetData->fields.IsDead) {
-
-            if(target->fields.protectedByGuardianId > -1) app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
-            else State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(targetData)->fields.ColorId));
-
-             // State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(targetData)->fields.ColorId));
-          //if ((((int)resultFlags & (int)app::MurderResultFlags__Enum::FailedProtected) != 0)) app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
-          return;
-        }   
         
         if (static_cast<int32_t>(resultFlags) & static_cast<int32_t>(MurderResultFlags__Enum::FailedError)) {
             app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
