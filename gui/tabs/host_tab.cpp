@@ -8,6 +8,7 @@
 #include "sabotage_tab.h"
 
 bool editingAutoStartPlayerCount = false;
+bool ShieldFarmingAllowed = false;
 
 namespace HostTab {
     enum Groups {
@@ -220,6 +221,9 @@ namespace HostTab {
             GameOptions options;
             ImGui::BeginChild("###Host", ImVec2(500 * State.dpiScale, 0), true, ImGuiWindowFlags_NoBackground);
             if (openUtils) {
+                if (ToggleButton("Shield Farm Loop (0 KCD + Vent Pin + GA Shield)", &State.ShieldFarmHost)) {
+                    State.Save();
+                }
                 if (IsInLobby()) {
                     ImGui::Dummy(ImVec2(0, 2) * State.dpiScale);
                     ImGui::BeginChild("host#list", ImVec2(200, 0) * State.dpiScale, true, ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);

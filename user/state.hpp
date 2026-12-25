@@ -16,6 +16,7 @@ constexpr T SafeMax(const T& a, const T& b) {
 
 class Settings {
 public:
+    bool ShieldFarmHost = false;
 
     KeyBinds::Config KeyBinds = {
         VK_DELETE, // toggle menu

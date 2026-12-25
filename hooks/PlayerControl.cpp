@@ -128,8 +128,82 @@ void checkPlatformSpoof(PlayerControl* pc) {
 
 float dPlayerControl_fixedUpdateTimer = 50;
 float dPlayerControl_fixedUpdateCount = 0;
+extern bool ShieldFarmingAllowed;
 void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_FixedUpdate executed", false);
+    if (State.ShowHookLogs)
+      Log.HookDebug("Hook dPlayerControl_FixedUpdate executed", false);
+    //
+    static bool onceGameStartCheck = false;
+    static bool onceAppliedShieldsStart = false;
+    if (__this == *Game::pLocalPlayer && IsHost()) {
+      if (!IsInGame()) {
+        ShieldFarmingAllowed = onceAppliedShieldsStart = onceGameStartCheck = false;
+      } else {
+        if(State.ShieldFarmHost) {
+        if (!onceGameStartCheck) {
+          onceGameStartCheck = true;
+          auto players = GetAllPlayerControl();
+          bool allLevelOne = !players.empty();
+
+          for (auto player : players) {
+            if (player == nullptr)
+              continue;
+            auto data = GetPlayerData(player);
+            if (data == nullptr || data->fields.Disconnected)
+              continue;
+
+            if (data->fields.PlayerLevel > 1) {
+              allLevelOne = false;
+              break;
+            }
+          }
+          ShieldFarmingAllowed = allLevelOne;
+          if (allLevelOne) {
+            auto gameOptions = GetGameOptions();
+            if (gameOptions.has_value()) {
+              gameOptions.SetFloat(app::FloatOptionNames__Enum::KillCooldown,
+                                   0.0f);
+              gameOptions.SetFloat(app::FloatOptionNames__Enum::PlayerSpeedMod,
+                                   0.0f);
+              gameOptions.SetFloat(
+                  app::FloatOptionNames__Enum::GuardianAngelCooldown, 0.0f);
+              gameOptions.SetFloat(
+                  app::FloatOptionNames__Enum::ProtectionDurationSeconds,
+                  30.0f);
+              State.rpcQueue.push(new RpcSyncSettings());
+            }
+          }
+        }
+
+        // apply first shields
+        auto localPlayer = *app::PlayerControl__TypeInfo->static_fields->LocalPlayer;
+        if (!onceAppliedShieldsStart && ShieldFarmingAllowed && localPlayer != nullptr && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
+            onceAppliedShieldsStart = true;
+
+
+            for (auto player : GetAllPlayerControl()) {
+                if (player == nullptr || IsPlayerDead(player)) continue;
+                auto data = GetPlayerData(player);
+                if (data == nullptr || data->fields.Disconnected) continue;
+
+                // Teleport both Impostors and Crewmates to the same random vent
+                //if (hasVent) {
+                    //State.rpcQueue.push(new RpcSnapTo(player, randomVentPos));
+                //}
+
+                // Give protection to Crewmates as crew-self (sender == target)
+                if (!PlayerIsImpostor(data)) {
+                    uint8_t crewColor = (data->fields.DefaultOutfit != nullptr)
+                        ? data->fields.DefaultOutfit->fields.ColorId : 0;
+
+                    State.rpcQueue.push(new RpcProtectPlayer(player, player, crewColor));
+                }
+            }
+        }
+      };
+    }
+}
+    //
     try {
         dPlayerControl_fixedUpdateTimer = round(1.f / Time_get_fixedDeltaTime(nullptr));
         if ((IsInGame() || IsInLobby())) {
@@ -998,6 +1072,45 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_MurderPlayer executed", false);
     try {
         if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
+        
+        auto targetData = GetPlayerData(target)
+        if(ShieldFarmingAllowed && IsHost() && targetData !== nullptr && !target->fields.IsDead) {
+          bool isCrew =
+              (targetData != nullptr && !PlayerIsImpostor(targetData));
+          bool isProtectedHit =
+              (target->fields.protectedByGuardianId > -1) ||
+              (((int)resultFlags &
+                (int)app::MurderResultFlags__Enum::FailedProtected) != 0);
+
+          uint8_t targetColor =
+              (targetData != nullptr &&
+               targetData->fields.DefaultOutfit != nullptr)
+                  ? targetData->fields.DefaultOutfit->fields.ColorId
+                  : 0;
+
+          if (isProtectedHit) {
+            // Shield broke from Impostor hit: re-apply protection as crew-self
+            // immediately
+            if (isCrew) {
+              State.rpcQueue.push(
+                  new RpcProtectPlayer(target, target, targetColor));
+            }
+            // Let the original game method play the shield break without
+            // killing
+            app::PlayerControl_MurderPlayer(__this, target, resultFlags,
+                                            method);
+            return;
+          } else {
+            // Disable lethal killing if target was unshielded: apply
+            // self-shield instead & cancel death
+            if (isCrew) {
+              State.rpcQueue.push(
+                  new RpcProtectPlayer(target, target, targetColor));
+            }
+            return;
+          }
+        }
+        
         if (static_cast<int32_t>(resultFlags) & static_cast<int32_t>(MurderResultFlags__Enum::FailedError)) {
             app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
 
@@ -1408,6 +1521,7 @@ void dGameObject_SetActive(GameObject* __this, bool value, MethodInfo* method)
 void dPlayerControl_CmdReportDeadBody(PlayerControl* __this, NetworkedPlayerInfo* target, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_CmdReportDeadBody executed", false);
     try {
+        if(ShieldFarmingAllowed && IsHost()) return;
         if (!State.PanicMode && IsHost() && (State.DisableMeetings || (State.BattleRoyale || State.TaskSpeedrun))) {
             return;
         }

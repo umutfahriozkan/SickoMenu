@@ -1457,7 +1457,7 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                 }
                 else gradientDelay--;
             }
-            std::string watermarkText = /*State.AprilFoolsMode ? std::format(" • {} <#fb0>{}</color> <#ca08ff>[{} Mode]</color> by {}", sickoText,
+            std::string watermarkText = /*State.AprilFoolsMode ? std::format(" ï¿½ {} <#fb0>{}</color> <#ca08ff>[{} Mode]</color> by {}", sickoText,
                 State.SickoVersion, State.DiddyPartyMode ? "Diddy Party" : (IsChatCensored() || IsStreamerMode() ? "F***son" : "Fuckson"), goatText) :*/
                 std::format(" \u2022 <b>{} {}</b> by <b>{}</b>", sickoText, versionText, goatText);
             std::string vsText = std::format("<size={}%>{}{}{}{}</color></size>",
@@ -2036,8 +2036,10 @@ void dCustomNetworkTransform_SnapTo(CustomNetworkTransform* __this, Vector2 posi
     CustomNetworkTransform_SnapTo(__this, position, minSid, method);
 }
 
+extern bool ShieldFarmingAllowed;
 void dAmongUsClient_OnGameEnd(AmongUsClient* __this, EndGameResult* endGameResult, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dAmongUsClient_OnGameEnd executed", false);
+    ShieldFarmingAllowed = false;
     try {
         if (*Game::pLocalPlayer != NULL && GetPlayerData(*Game::pLocalPlayer)->fields.RoleType == RoleTypes__Enum::Shapeshifter)
             RoleManager_SetRole(Game::RoleManager.GetInstance(), *Game::pLocalPlayer, RoleTypes__Enum::Impostor, NULL);
@@ -2144,6 +2146,7 @@ void dInnerNetClient_EnqueueDisconnect(InnerNetClient* __this, DisconnectReasons
 
 void dGameManager_RpcEndGame(GameManager* __this, GameOverReason__Enum endReason, bool showAd, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dGameManager_RpcEndGame executed", false);
+    if(ShieldFarmingAllowed && IsHost()) return;
     if (!State.PanicMode && IsHost() && (State.NoGameEnd || State.GameMode != 0))
         return;
     GameManager_RpcEndGame(__this, endReason, showAd, method);
@@ -2334,6 +2337,27 @@ void* dAmongUsClient_CoStartGame(AmongUsClient* __this, MethodInfo* method) {
         return nullptr;
     }
 
+    if (IsHost()) {
+      auto players = GetAllPlayerControl();
+      if (players.empty()) goto end;
+
+      bool allLevelOne = true;
+      for (auto player : players) {
+        if (player == nullptr)
+          continue;
+        auto data = GetPlayerData(player);
+        if (data == nullptr || data->fields.Disconnected)
+          continue;
+
+        // UI Level 1 is stored as 0 or 1 in NetworkedPlayerInfo::PlayerLevel
+        if (data->fields.PlayerLevel > 1) {
+          allLevelOne = false;
+          break;
+        }
+      }
+      ShieldFarmingAllowed = allLevelOne;
+    }
+end:
     return AmongUsClient_CoStartGame(__this, method);
 }
 
