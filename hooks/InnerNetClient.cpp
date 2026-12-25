@@ -155,7 +155,7 @@ void RemoveExcessDisabledTasks(std::vector<TaskTypes__Enum> taskList) {
 }
 
 void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
-    //if (State.ShowHookLogs) Log.HookDebug("Hook dInnerNetClient_Update executed", false);
+    if (State.ShowHookLogs) Log.HookDebug("Hook dInnerNetClient_Update executed", false);
     try {
         if (State.unlockAllAchievements) {
             Achievements::UnlockAll();
