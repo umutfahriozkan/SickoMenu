@@ -2337,27 +2337,6 @@ void* dAmongUsClient_CoStartGame(AmongUsClient* __this, MethodInfo* method) {
         return nullptr;
     }
 
-    if (IsHost()) {
-      auto players = GetAllPlayerControl();
-      if (players.empty()) goto end;
-
-      bool allLevelOne = true;
-      for (auto player : players) {
-        if (player == nullptr)
-          continue;
-        auto data = GetPlayerData(player);
-        if (data == nullptr || data->fields.Disconnected)
-          continue;
-
-        // UI Level 1 is stored as 0 or 1 in NetworkedPlayerInfo::PlayerLevel
-        if (data->fields.PlayerLevel > 1) {
-          allLevelOne = false;
-          break;
-        }
-      }
-      ShieldFarmingAllowed = allLevelOne;
-    }
-end:
     return AmongUsClient_CoStartGame(__this, method);
 }
 

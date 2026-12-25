@@ -142,23 +142,22 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
         if(State.ShieldFarmHost) {
         if (!onceGameStartCheck) {
           onceGameStartCheck = true;
-          auto players = GetAllPlayerControl();
-          bool allLevelOne = !players.empty();
+          bool allLevelOne = true;
 
-          for (auto player : players) {
+          for (auto player : GetAllPlayerControl()) {
             if (player == nullptr)
               continue;
             auto data = GetPlayerData(player);
             if (data == nullptr || data->fields.Disconnected)
               continue;
 
-            if (data->fields.PlayerLevel > 1) {
+            if (data->fields.PlayerLevel >-1) {
               allLevelOne = false;
               break;
             }
           }
           ShieldFarmingAllowed = allLevelOne;
-          if (allLevelOne) {
+          /*if (allLevelOne) {
             auto gameOptions = GetGameOptions();
             if (gameOptions.has_value()) {
               gameOptions.SetFloat(app::FloatOptionNames__Enum::KillCooldown,
@@ -172,17 +171,16 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                   30.0f);
               State.rpcQueue.push(new RpcSyncSettings());
             }
-          }
+          }*/
         }
 
         // apply first shields
         auto localPlayer = *app::PlayerControl__TypeInfo->static_fields->LocalPlayer;
-        if (!onceAppliedShieldsStart && ShieldFarmingAllowed && localPlayer != nullptr && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
+        if (!onceAppliedShieldsStart && ShieldFarmingAllowed && localPlayer !== nullptr && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
             onceAppliedShieldsStart = true;
 
-
             for (auto player : GetAllPlayerControl()) {
-                if (player == nullptr || IsPlayerDead(player)) continue;
+                if (player == nullptr) continue;
                 auto data = GetPlayerData(player);
                 if (data == nullptr || data->fields.Disconnected) continue;
 
@@ -191,13 +189,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                     //State.rpcQueue.push(new RpcSnapTo(player, randomVentPos));
                 //}
 
-                // Give protection to Crewmates as crew-self (sender == target)
-                if (!PlayerIsImpostor(data)) {
-                    uint8_t crewColor = (data->fields.DefaultOutfit != nullptr)
-                        ? data->fields.DefaultOutfit->fields.ColorId : 0;
-
-                    State.rpcQueue.push(new RpcProtectPlayer(player, player, crewColor));
-                }
+                    State.rpcQueue.push(new RpcProtectPlayer(player, PlayerSelection(player), GetPlayerOutfit(GetPlayerData(player))->fields.ColorId));
             }
         }
       };
@@ -1073,7 +1065,7 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
     try {
         if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
         
-        auto targetData = GetPlayerData(target)
+        auto targetData = GetPlayerData(target);
         if(ShieldFarmingAllowed && IsHost() && targetData !== nullptr && !target->fields.IsDead) {
           bool isCrew =
               (targetData != nullptr && !PlayerIsImpostor(targetData));
@@ -1082,30 +1074,20 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
               (((int)resultFlags &
                 (int)app::MurderResultFlags__Enum::FailedProtected) != 0);
 
-          uint8_t targetColor =
-              (targetData != nullptr &&
-               targetData->fields.DefaultOutfit != nullptr)
-                  ? targetData->fields.DefaultOutfit->fields.ColorId
-                  : 0;
+          uint8_t targetColor = GetPlayerOutfit(targetData)->fields.ColorId;
 
           if (isProtectedHit) {
-            // Shield broke from Impostor hit: re-apply protection as crew-self
-            // immediately
             if (isCrew) {
               State.rpcQueue.push(
-                  new RpcProtectPlayer(target, target, targetColor));
+                  new RpcProtectPlayer(target, PlayerSelection(target), targetColor));
             }
-            // Let the original game method play the shield break without
-            // killing
             app::PlayerControl_MurderPlayer(__this, target, resultFlags,
                                             method);
             return;
           } else {
-            // Disable lethal killing if target was unshielded: apply
-            // self-shield instead & cancel death
             if (isCrew) {
               State.rpcQueue.push(
-                  new RpcProtectPlayer(target, target, targetColor));
+                  new RpcProtectPlayer(target, PlayerSelection(target), targetColor));
             }
             return;
           }
