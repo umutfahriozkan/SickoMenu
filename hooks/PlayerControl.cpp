@@ -1073,8 +1073,7 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
 
     Log.HookDebug("Hook dPlayerControl_RpcMurderPlayer executed", false);
   if (ShieldFarmingAllowed && IsHost()) {
-
-    if (target->fields.protectedByGuardianId > -1) PlayerControl_RpcMurderPlayer(__this, target, false, method);
+    PlayerControl_RpcMurderPlayer(__this, target, target->fields.protectedByGuardianId > -1, method);
     RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
     return;
   }
