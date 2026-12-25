@@ -129,6 +129,7 @@ void checkPlatformSpoof(PlayerControl* pc) {
 float dPlayerControl_fixedUpdateTimer = 50;
 float dPlayerControl_fixedUpdateCount = 0;
 extern bool ShieldFarmingAllowed;
+static float farmElapsed = 0.0f;
 void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
     if (State.ShowHookLogs)
       Log.HookDebug("Hook dPlayerControl_FixedUpdate executed", false);
@@ -138,8 +139,15 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
     if (__this == *Game::pLocalPlayer && IsHost()) {
       if (!IsInGame()) {
         ShieldFarmingAllowed = onceAppliedShieldsStart = onceGameStartCheck = false;
+        farmElapsed = 0.0f;
       } else {
+        farmElapsed += app::Time_get_deltaTime(nullptr);
         if(State.ShieldFarmHost) {
+            if(farmElapsed >= 60.0f) {
+                farmElapsed = 0.0f;
+                ShieldFarmingAllowed = false;
+                State.rpcQueue.push(new RpcEndGame(GameOverReason__Enum(0)));
+            }
         if (!onceGameStartCheck) {
           onceGameStartCheck = true;
           bool allLevelOne = true;
@@ -836,7 +844,6 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
             {
                 dPlayerControl_fixedUpdateCount = 0;
                 State.MatchCurrent += std::chrono::seconds(1);
-                if(State.MatchCurrent >= 60 && ShieldFarmingAllowed) ShieldFarmingAllowed = false;
             }
 
             if (IsInGame() && !State.InMeeting)
