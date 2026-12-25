@@ -1083,7 +1083,7 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
 
 void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, MurderResultFlags__Enum resultFlags, MethodInfo* method)
 {
-    Log.HookDebug("Hook dPlayerControl_MurderPlayer executed", false);
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_MurderPlayer executed", false);
     try {
         if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
         
