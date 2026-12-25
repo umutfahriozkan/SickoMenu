@@ -1073,20 +1073,16 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
   if (IsInLobby() && target == *Game::pLocalPlayer)
     return;
 
-  if (ShieldFarmingAllowed && IsHost() && IsInGame() && target != nullptr) {
-    auto targetData = GetPlayerData(target);
-        if (targetData == nullptr || targetData->fields.IsDead || PlayerIsImpostor(targetData)) return;
-        
-      State.rpcQueue.push(
-          new RpcProtectPlayer(target, PlayerSelection(target),
-                               GetPlayerOutfit(targetData)->fields.ColorId));
-   if(target->fields.protectedByGuardianId > -1) app::PlayerControl_RpcMurderPlayer(__this, target, didSucceed, method);
+  if (ShieldFarmingAllowed && IsHost()) {
+    State.rpcQueue.push(new RpcProtectPlayer(
+        target, PlayerSelection(target),
+        GetPlayerOutfit(GetPlayerData(target))->fields.ColorId));
+    if (target->fields.protectedByGuardianId > -1) PlayerControl_RpcMurderPlayer(__this, target, didSucceed, method);
     return;
   }
 
 
-    PlayerControl_RpcMurderPlayer(__this, target, didSucceed, method);
-
+    return PlayerControl_RpcMurderPlayer(__this, target, didSucceed, method);
 }
 
 void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, MurderResultFlags__Enum resultFlags, MethodInfo* method)
@@ -1095,15 +1091,12 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
     try {
         if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
         
-  if (ShieldFarmingAllowed && IsHost() && IsInGame() && target != nullptr) {
-    auto targetData = GetPlayerData(target);
-        if (targetData == nullptr || targetData->fields.IsDead || PlayerIsImpostor(targetData)) return;
-
-      State.rpcQueue.push(
-          new RpcProtectPlayer(target, PlayerSelection(target),
-                               GetPlayerOutfit(targetData)->fields.ColorId));
-   if(target->fields.protectedByGuardianId > -1) PlayerControl_MurderPlayer(__this, target, MurderResultFlags__Enum::FailedProtected, method);
-
+  if (ShieldFarmingAllowed && IsHost()) {
+    State.rpcQueue.push(new RpcProtectPlayer(
+        target, PlayerSelection(target),
+        GetPlayerOutfit(GetPlayerData(target))->fields.ColorId));
+    if (target->fields.protectedByGuardianId > -1)
+      PlayerControl_MurderPlayer(__this, target, MurderResultFlags__Enum::FailedProtected, method);
     return;
   }
 
@@ -1282,14 +1275,14 @@ void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target,
 }
 
 void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method) {
-    if(ShieldFarmingAllowed && IsHost()) {
-        uint8_t targetColor = GetPlayerOutfit(GetPlayerData(target))->fields.ColorId;
-      State.rpcQueue.push(
-          new RpcProtectPlayer(target, PlayerSelection(target),
-                               GetPlayerOutfit(targetData)->fields.ColorId));
-   if(target->fields.protectedByGuardianId > -1) PlayerControl_CheckMurder(__this, target, method);
-        return;
-    }
+  if (ShieldFarmingAllowed && IsHost()) {
+    State.rpcQueue.push(new RpcProtectPlayer(
+        target, PlayerSelection(target),
+        GetPlayerOutfit(GetPlayerData(target))->fields.ColorId));
+    if (target->fields.protectedByGuardianId > -1)
+      PlayerControl_CheckMurder(__this, target, method);
+    return;
+  }
 
     // NOTE: This is unused in official Innersloth servers under normal protocol (+0)
     if (!IsHost() || IsInLobby()) {
