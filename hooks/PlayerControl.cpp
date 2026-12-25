@@ -1073,7 +1073,10 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
 
     Log.HookDebug("Hook dPlayerControl_RpcMurderPlayer executed", false);
   if (ShieldFarmingAllowed && IsHost()) {
-    if (target->fields.protectedByGuardianId > -1) PlayerControl_RpcMurderPlayer(__this, target, true, method);
+
+    if (didSucceed) return;
+
+    if (target->fields.protectedByGuardianId > -1) PlayerControl_RpcMurderPlayer(__this, target, false, method);
     else RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
     return;
   }
@@ -1089,6 +1092,7 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
         
         if (ShieldFarmingAllowed && IsHost()) {
             if (resultFlags == app::MurderResultFlags__Enum::FailedProtected || target->fields.protectedByGuardianId > -1) {
+                RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
                 app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
             };
             RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
