@@ -1077,10 +1077,9 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
     auto targetData = GetPlayerData(target);
         if (targetData == nullptr || targetData->fields.IsDead || PlayerIsImpostor(targetData)) return;
 
-      State.rpcQueue.push(
-          new RpcProtectPlayer(target, PlayerSelection(target),
-                               GetPlayerOutfit(targetData)->fields.ColorId));
-    app::PlayerControl_RpcMurderPlayer(__this, target, false, method);
+
+        if (target->fields.protectedByGuardianId > -1) app::PlayerControl_RpcMurderPlayer(__this, target, didSucceed, method);
+        else State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), targetColor));
     return;
   }
 
@@ -1099,11 +1098,9 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
     auto targetData = GetPlayerData(target);
         if (targetData == nullptr || targetData->fields.IsDead || PlayerIsImpostor(targetData)) return;
 
-      State.rpcQueue.push(
-          new RpcProtectPlayer(target, PlayerSelection(target),
-                               GetPlayerOutfit(targetData)->fields.ColorId));
 
-    app::PlayerControl_MurderPlayer(__this, target, MurderResultFlags__Enum::FailedProtected, method);
+        if (target->fields.protectedByGuardianId > -1) PlayerControl_MurderPlayer(__this, target, MurderResultFlags__Enum::FailedProtected, method);
+        else State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), targetColor));
     return;
   }
 
