@@ -836,6 +836,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
             {
                 dPlayerControl_fixedUpdateCount = 0;
                 State.MatchCurrent += std::chrono::seconds(1);
+                if(State.MatchCurrent >= 60 && ShieldFarmingAllowed) ShieldFarmingAllowed = false;
             }
 
             if (IsInGame() && !State.InMeeting)

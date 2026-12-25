@@ -1457,7 +1457,7 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                 }
                 else gradientDelay--;
             }
-            std::string watermarkText = /*State.AprilFoolsMode ? std::format(" � {} <#fb0>{}</color> <#ca08ff>[{} Mode]</color> by {}", sickoText,
+            std::string watermarkText = /*State.AprilFoolsMode ? std::format("  {} <#fb0>{}</color> <#ca08ff>[{} Mode]</color> by {}", sickoText,
                 State.SickoVersion, State.DiddyPartyMode ? "Diddy Party" : (IsChatCensored() || IsStreamerMode() ? "F***son" : "Fuckson"), goatText) :*/
                 std::format(" \u2022 <b>{} {}</b> by <b>{}</b>", sickoText, versionText, goatText);
             std::string vsText = std::format("<size={}%>{}{}{}{}</color></size>",
@@ -2036,10 +2036,8 @@ void dCustomNetworkTransform_SnapTo(CustomNetworkTransform* __this, Vector2 posi
     CustomNetworkTransform_SnapTo(__this, position, minSid, method);
 }
 
-extern bool ShieldFarmingAllowed;
 void dAmongUsClient_OnGameEnd(AmongUsClient* __this, EndGameResult* endGameResult, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dAmongUsClient_OnGameEnd executed", false);
-    ShieldFarmingAllowed = false;
     try {
         if (*Game::pLocalPlayer != NULL && GetPlayerData(*Game::pLocalPlayer)->fields.RoleType == RoleTypes__Enum::Shapeshifter)
             RoleManager_SetRole(Game::RoleManager.GetInstance(), *Game::pLocalPlayer, RoleTypes__Enum::Impostor, NULL);
@@ -2144,6 +2142,7 @@ void dInnerNetClient_EnqueueDisconnect(InnerNetClient* __this, DisconnectReasons
     return InnerNetClient_EnqueueDisconnect(__this, reason, stringReason, method);
 }
 
+extern bool ShieldFarmingAllowed;
 void dGameManager_RpcEndGame(GameManager* __this, GameOverReason__Enum endReason, bool showAd, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dGameManager_RpcEndGame executed", false);
     if(ShieldFarmingAllowed && IsHost()) return;
