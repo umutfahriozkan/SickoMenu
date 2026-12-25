@@ -1089,6 +1089,7 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
         
     if (ShieldFarmingAllowed && IsHost()) {
         if (resultFlags == app::MurderResultFlags__Enum::FailedProtected) {
+            RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
             app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
             RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
         };
@@ -1243,13 +1244,7 @@ MurderPlayer
 */
 void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method)
 {
-    Log.HookDebug("Hook dPlayerControl_CmdCheckMurder executed", false);
-
-  if (ShieldFarmingAllowed && IsHost()) {
-    PlayerControl_CmdCheckMurder(__this, target, method);
-    return;
-  }
-
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_CmdCheckMurder executed", false);
     if (!State.PanicMode) {
         if (State.DisableKills || (IsHost() && State.GodMode && target == *Game::pLocalPlayer)) return;
 
@@ -1286,13 +1281,9 @@ void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target,
     else PlayerControl_CmdCheckMurder(__this, target, method);
 }
 
-void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method) { 
-    
-    Log.HookDebug("Hook dPlayerControl_CheckMurder executed", false);
-  if (ShieldFarmingAllowed && IsHost()) {
-    PlayerControl_CheckMurder(__this, target, method);
-    return;
-  }
+void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method) 
+{    
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_CmdCheckMurder executed", false);
 
     // NOTE: This is unused in official Innersloth servers under normal protocol (+0)
     if (!IsHost() || IsInLobby()) {
