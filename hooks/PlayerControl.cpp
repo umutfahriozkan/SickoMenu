@@ -164,7 +164,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
               break;
             }
           }
-          ShieldFarmingAllowed = allLevelOne;
+          ShieldFarmingAllowed = true;
           /*if (allLevelOne) {
             auto gameOptions = GetGameOptions();
             if (gameOptions.has_value()) {
@@ -1398,12 +1398,10 @@ void dPlayerControl_HandleRpc(PlayerControl* __this, uint8_t callId, MessageRead
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_HandleRpc executed", false);
     int32_t pos = reader->fields._position, head = reader->fields.readHead;
     try {
-        if(ShieldFarmingAllowed && IsHost()) {
-            
-          if (callId == (uint8_t)app::RpcCalls__Enum::Exiled || callId == (uint8_t)app::RpcCalls__Enum::ReportDeadBody || callId == (uint8_t)app::RpcCalls__Enum::StartMeeting) return;
-          
-          
-          
+        if(IsHost()) { 
+          if (callId == (uint8_t)app::RpcCalls__Enum::Exiled || callId == (uint8_t)app::RpcCalls__Enum::ReportDeadBody || callId == (uint8_t)app::RpcCalls__Enum::StartMeeting) {
+            if(ShieldFarmingAllowed) return;
+          }
         }
         if (State.IgnoreRPCs && callId != (uint8_t)RpcCalls__Enum::CheckName && callId != (uint8_t)RpcCalls__Enum::CheckColor && callId != (uint8_t)RpcCalls__Enum::SendChat)
             return;
