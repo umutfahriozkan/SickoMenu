@@ -175,8 +175,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
         }
 
         // apply first shields
-        auto localPlayer = *app::PlayerControl__TypeInfo->static_fields->LocalPlayer;
-        if (!onceAppliedShieldsStart && ShieldFarmingAllowed && localPlayer != nullptr && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
+        if (!onceAppliedShieldsStart && ShieldFarmingAllowed && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
             onceAppliedShieldsStart = true;
 
             for (auto player : GetAllPlayerControl()) {
