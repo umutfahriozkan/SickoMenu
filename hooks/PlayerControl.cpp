@@ -1259,8 +1259,8 @@ void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, Me
     if(ShieldFarmingAllowed && IsHost()) {
         uint8_t targetColor = GetPlayerOutfit(GetPlayerData(target))->fields.ColorId;
 
-        State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), targetColor));
         if (target->fields.protectedByGuardianId > -1) PlayerControl_CheckMurder(__this, target, method);
+        else State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), targetColor));
         return;
     }
 

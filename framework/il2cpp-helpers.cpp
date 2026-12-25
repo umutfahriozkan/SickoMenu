@@ -26,6 +26,13 @@ static std::vector<std::string> Tokenize(std::string_view str, std::string_view 
 void new_console() {
 	AllocConsole();
 	freopen_s((FILE**)stdout, "CONOUT$", "w", stdout);
+
+	HANDLE hInput = GetStdHandle(STD_INPUT_HANDLE);
+	DWORD prevMode = 0;
+	if (hInput != INVALID_HANDLE_VALUE && GetConsoleMode(hInput, &prevMode)) {
+		SetConsoleMode(hInput, (prevMode & ~ENABLE_QUICK_EDIT_MODE) | ENABLE_EXTENDED_FLAGS);
+	}
+
 	// solve the disorder codes in the CJK character show
 	SetConsoleOutputCP(CP_UTF8);
 }
