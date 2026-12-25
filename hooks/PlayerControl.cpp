@@ -1076,7 +1076,7 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
         if (targetData == nullptr || targetData->fields.IsDead || PlayerIsImpostor(targetData)) return;
 
     if (target->fields.protectedByGuardianId > -1)
-      app::PlayerControl_MurderPlayer(__this, target, false, method);
+      app::PlayerControl_RpcMurderPlayer(__this, target, false, method);
     else
       State.rpcQueue.push(
           new RpcProtectPlayer(target, PlayerSelection(target),
