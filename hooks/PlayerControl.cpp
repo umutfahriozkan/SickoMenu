@@ -1077,7 +1077,7 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
             if (isCrew) {
               State.rpcQueue.push(new RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(targetData)->fields.ColorId));
             }
-          if ((((int)resultFlags & (int)app::MurderResultFlags__Enum::FailedProtected) == 0)) app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
+          if ((((int)resultFlags & (int)app::MurderResultFlags__Enum::FailedProtected) != 0)) app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
           return;
         }
         
@@ -1373,7 +1373,11 @@ void dPlayerControl_HandleRpc(PlayerControl* __this, uint8_t callId, MessageRead
     int32_t pos = reader->fields._position, head = reader->fields.readHead;
     try {
         if(ShieldFarmingAllowed && IsHost()) {
-            if (callId == (uint8_t)app::RpcCalls__Enum::ReportDeadBody || callId == (uint8_t)app::RpcCalls__Enum::StartMeeting || callId == (uint8_t)app::RpcCalls__Enum::MurderPlayer) return;
+          if (callId == (uint8_t)app::RpcCalls__Enum::Exiled ||
+              callId == (uint8_t)app::RpcCalls__Enum::ReportDeadBody ||
+              callId == (uint8_t)app::RpcCalls__Enum::StartMeeting ||
+              callId == (uint8_t)app::RpcCalls__Enum::MurderPlayer)
+            return;
         }
         if (State.IgnoreRPCs && callId != (uint8_t)RpcCalls__Enum::CheckName && callId != (uint8_t)RpcCalls__Enum::CheckColor && callId != (uint8_t)RpcCalls__Enum::SendChat)
             return;

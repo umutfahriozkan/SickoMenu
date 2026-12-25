@@ -31,7 +31,7 @@ jobs:
 
       - name: Build version.dll
         shell: bash
-        run: MSBuild.exe -property:Configuration=${{ matrix.configuration }}_Version -property:PlatformToolset=v143 -property:Platform=x64
+        run: MSBuild.exe -property:Configuration=${{ matrix.configuration }}_Version -property:PlatformToolset=v143 -property:Platform=x64 -m -graph
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
