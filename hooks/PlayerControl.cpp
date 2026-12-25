@@ -1074,9 +1074,9 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
     return;
 
   if (ShieldFarmingAllowed && IsHost()) {
-    State.rpcQueue.push(new RpcProtectPlayer(
+    new RpcProtectPlayer(
         target, PlayerSelection(target),
-        GetPlayerOutfit(GetPlayerData(target))->fields.ColorId));
+        GetPlayerOutfit(GetPlayerData(target))->fields.ColorId)->Process();
     if (target->fields.protectedByGuardianId > -1) PlayerControl_RpcMurderPlayer(__this, target, didSucceed, method);
     return;
   }
@@ -1092,11 +1092,10 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
         if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
         
   if (ShieldFarmingAllowed && IsHost()) {
-    State.rpcQueue.push(new RpcProtectPlayer(
+    new RpcProtectPlayer(
         target, PlayerSelection(target),
-        GetPlayerOutfit(GetPlayerData(target))->fields.ColorId));
-    if (target->fields.protectedByGuardianId > -1)
-      PlayerControl_MurderPlayer(__this, target, MurderResultFlags__Enum::FailedProtected, method);
+        GetPlayerOutfit(GetPlayerData(target))->fields.ColorId)->Process();
+    if(target->fields.protectedByGuardianId > -1) PlayerControl_MurderPlayer(__this, target, MurderResultFlags__Enum::FailedProtected, method);
     return;
   }
 
@@ -1238,6 +1237,15 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
 void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method)
 {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_CmdCheckMurder executed", false);
+
+  if (ShieldFarmingAllowed && IsHost()) {
+    new RpcProtectPlayer(
+        target, PlayerSelection(target),
+        GetPlayerOutfit(GetPlayerData(target))->fields.ColorId)->Process();
+    if (target->fields.protectedByGuardianId > -1) PlayerControl_CmdCheckMurder(__this, target, method);
+    return;
+  }
+
     if (!State.PanicMode) {
         if (State.DisableKills || (IsHost() && State.GodMode && target == *Game::pLocalPlayer)) return;
 
@@ -1274,13 +1282,12 @@ void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target,
     else PlayerControl_CmdCheckMurder(__this, target, method);
 }
 
-void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method) {
+void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method) { 
   if (ShieldFarmingAllowed && IsHost()) {
-    State.rpcQueue.push(new RpcProtectPlayer(
+    new RpcProtectPlayer(
         target, PlayerSelection(target),
-        GetPlayerOutfit(GetPlayerData(target))->fields.ColorId));
-    if (target->fields.protectedByGuardianId > -1)
-      PlayerControl_CheckMurder(__this, target, method);
+        GetPlayerOutfit(GetPlayerData(target))->fields.ColorId)->Process();
+    if (target->fields.protectedByGuardianId > -1) PlayerControl_CheckMurder(__this, target, method);
     return;
   }
 
