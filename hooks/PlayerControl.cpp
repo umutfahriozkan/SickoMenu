@@ -205,17 +205,38 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
             if (s_AutoFarmTick >= 0.08f) {
                 s_AutoFarmTick = 0.0f;
 
+                std::vector<app::PlayerControl *> allLiving;
+                std::vector<app::PlayerControl *> impostors;
+
                 for (auto player : GetAllPlayerControl()) {
-                    if (player == nullptr) continue;
-                    auto data = GetPlayerData(player);
-                    if (data == nullptr || data->fields.Disconnected || data->fields.IsDead) continue;
+                  if (player == nullptr)
+                    continue;
+                  auto data = GetPlayerData(player);
+                  if (data == nullptr || data->fields.Disconnected)
+                    continue;
 
-                    // 1. Cast shield on target
-                    RpcProtectPlayer(player, PlayerSelection(player), GetPlayerOutfit(GetPlayerData(player))->fields.ColorId).Process();
+                  if (data->fields.IsDead)
+                    continue;
 
-                    // 2. Break shield via FailedProtected (broadcasts to clients + plays locally on Host)
-                    app::PlayerControl_RpcMurderPlayer(player, player, false, nullptr);
-                    app::PlayerControl_MurderPlayer(player, player, app::MurderResultFlags__Enum::FailedProtected, nullptr);
+                  allLiving.push_back(player);
+                  if (PlayerIsImpostor(data)) {
+                    impostors.push_back(player);
+                  }
+                }
+
+                if (!allLiving.empty() && !impostors.empty()) {
+                  app::PlayerControl *target = allLiving[s_PlayerIndex % allLiving.size()];
+                  s_PlayerIndex++;
+
+                  auto targetData = GetPlayerData(target);
+                  app::PlayerControl *killer =
+                      (targetData != nullptr && PlayerIsImpostor(targetData))
+                          ? target
+                          : impostors[s_PlayerIndex % impostors.size()];
+                  RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
+
+                  app::PlayerControl_RpcMurderPlayer(killer, target, false, nullptr);
+                  app::PlayerControl_MurderPlayer(killer, target, app::MurderResultFlags__Enum::FailedProtected, nullptr);
                 }
             }
 
