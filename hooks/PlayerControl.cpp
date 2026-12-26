@@ -183,9 +183,9 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
         }
 
         // apply first shields
-        if (!onceAppliedShieldsStart && ShieldFarmingAllowed && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
+        if (/*!onceAppliedShieldsStart*/ && ShieldFarmingAllowed && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
             onceAppliedShieldsStart = true;
-
+            /*
             for (auto player : GetAllPlayerControl()) {
                 if (player == nullptr) continue;
                 auto data = GetPlayerData(player);
@@ -198,7 +198,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                     //State.rpcQueue.push(new RpcSnapTo(player, randomVentPos));
                 //}
             }
-
+            */
             static float s_AutoFarmTick = 0.0f;
             s_AutoFarmTick += app::Time_get_deltaTime(nullptr);
             
