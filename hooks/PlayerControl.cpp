@@ -216,7 +216,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
 
                     // 2. Impostor hits THEMSELVES -> triggers FailedProtected shield shatter with zero deaths
                     //app::PlayerControl_RpcMurderPlayer(player, player, false, nullptr);
-                    app::PlayerControl_MurderPlayer(imp, imp, app::MurderResultFlags__Enum::FailedProtected, nullptr);
+                    app::PlayerControl_MurderPlayer(player, player, app::MurderResultFlags__Enum::FailedProtected, nullptr);
                 }
             }
 
