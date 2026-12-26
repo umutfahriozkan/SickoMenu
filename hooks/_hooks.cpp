@@ -131,7 +131,6 @@ void DetourInitilization() {
 	HOOKFUNC(KeyboardJoystick_Update);
 	HOOKFUNC(ScreenJoystick_FixedUpdate);
 	HOOKFUNC(PlainDoor_SetDoorway);
-	HOOKFUNC(PlayerControl_RpcMurderPlayer);
 	HOOKFUNC(PlayerControl_MurderPlayer);
 	HOOKFUNC(PlayerControl_CmdCheckMurder);
 	HOOKFUNC(PlayerControl_CheckMurder);
@@ -377,7 +376,6 @@ void DetourUninitialization()
 	UNHOOKFUNC(KeyboardJoystick_Update);
 	UNHOOKFUNC(Camera_ScreenToWorldPoint);
 	UNHOOKFUNC(PlainDoor_SetDoorway);
-	UNHOOKFUNC(PlayerControl_RpcMurderPlayer);
 	UNHOOKFUNC(PlayerControl_MurderPlayer);
 	UNHOOKFUNC(PlayerControl_CmdCheckMurder);
 	UNHOOKFUNC(PlayerControl_CheckMurder);

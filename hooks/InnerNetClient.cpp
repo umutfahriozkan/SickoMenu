@@ -2142,10 +2142,9 @@ void dInnerNetClient_EnqueueDisconnect(InnerNetClient* __this, DisconnectReasons
     return InnerNetClient_EnqueueDisconnect(__this, reason, stringReason, method);
 }
 
-extern bool ShieldFarmingAllowed;
 void dGameManager_RpcEndGame(GameManager* __this, GameOverReason__Enum endReason, bool showAd, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dGameManager_RpcEndGame executed", false);
-    if(ShieldFarmingAllowed && IsHost()) return;
+    if (State.ShieldFarmHost && IsHost()) return;
     if (!State.PanicMode && IsHost() && (State.NoGameEnd || State.GameMode != 0))
         return;
     GameManager_RpcEndGame(__this, endReason, showAd, method);

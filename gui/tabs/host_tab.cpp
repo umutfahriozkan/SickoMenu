@@ -8,7 +8,6 @@
 #include "sabotage_tab.h"
 
 bool editingAutoStartPlayerCount = false;
-bool ShieldFarmingAllowed = false;
 
 namespace HostTab {
     enum Groups {

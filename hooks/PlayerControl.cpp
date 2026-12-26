@@ -134,96 +134,43 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
     if (State.ShowHookLogs)
       Log.HookDebug("Hook dPlayerControl_FixedUpdate executed", false);
     //
-    static bool onceGameStartCheck = false;
-    static bool onceAppliedShieldsStart = false;
     if (__this == *Game::pLocalPlayer && IsHost()) {
       if (!IsInGame()) {
-        ShieldFarmingAllowed = onceAppliedShieldsStart = onceGameStartCheck = false;
         farmElapsed = 0.0f;
       } else {
         farmElapsed += app::Time_get_deltaTime(nullptr);
-        if(State.ShieldFarmHost) {
-            if(farmElapsed >= 60.0f) {
-                farmElapsed = 0.0f;
-                ShieldFarmingAllowed = false;
-                State.rpcQueue.push(new RpcEndGame(GameOverReason__Enum(0)));
-            }
-        if (!onceGameStartCheck) {
-          onceGameStartCheck = true;
-          bool allLevelOne = true;
-
-          for (auto player : GetAllPlayerControl()) {
-            if (player == nullptr)
-              continue;
-            auto data = GetPlayerData(player);
-            if (data == nullptr || data->fields.Disconnected)
-              continue;
-
-            if (data->fields.PlayerLevel >-1) {
-              allLevelOne = false;
-              break;
-            }
+        if (State.ShieldFarmHost) {
+          if (farmElapsed >= 60.0f) {
+            farmElapsed = 0.0f;
+            State.rpcQueue.push(new RpcEndGame(GameOverReason__Enum(2)));
           }
-          ShieldFarmingAllowed = true;
-          /*if (allLevelOne) {
-            auto gameOptions = GetGameOptions();
-            if (gameOptions.has_value()) {
-              gameOptions.SetFloat(app::FloatOptionNames__Enum::KillCooldown,
-                                   0.0f);
-              gameOptions.SetFloat(app::FloatOptionNames__Enum::PlayerSpeedMod,
-                                   0.0f);
-              gameOptions.SetFloat(
-                  app::FloatOptionNames__Enum::GuardianAngelCooldown, 0.0f);
-              gameOptions.SetFloat(
-                  app::FloatOptionNames__Enum::ProtectionDurationSeconds,
-                  30.0f);
-              State.rpcQueue.push(new RpcSyncSettings());
-            }
-          }*/
-        }
 
-        // apply first shields
-        if (/*!onceAppliedShieldsStart &&*/ ShieldFarmingAllowed && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
-            onceAppliedShieldsStart = true;
-            /*
-            for (auto player : GetAllPlayerControl()) {
-                if (player == nullptr) continue;
-                auto data = GetPlayerData(player);
-                if (data == nullptr || data->fields.Disconnected) continue;
-
-                State.rpcQueue.push(new RpcProtectPlayer(player, PlayerSelection(player), GetPlayerOutfit(GetPlayerData(player))->fields.ColorId));
-
-                // Teleport both Impostors and Crewmates to the same random vent
-                //if (hasVent) {
-                    //State.rpcQueue.push(new RpcSnapTo(player, randomVentPos));
-                //}
-            }
-            */
+          // apply first shields
+          if (State.ShieldFarmHost &&
+              PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
             static float s_AutoFarmTick = 0.0f;
             s_AutoFarmTick += app::Time_get_deltaTime(nullptr);
-            
+
             if (s_AutoFarmTick >= 0.08f) {
-                s_AutoFarmTick = 0.0f;
+              s_AutoFarmTick = 0.0f;
 
+              RpcProtectPlayer(
+                  __this, PlayerSelection(player),
+                  GetPlayerOutfit(GetPlayerData(__this))->fields.ColorId)
+                  .Process();
 
-                for (auto player : GetAllPlayerControl()) {
-                    if (player == nullptr) continue;
-                    auto data = GetPlayerData(player);
-                    if (data == nullptr || data->fields.Disconnected || data->fields.IsDead) continue;
-
-
-                    RpcProtectPlayer(player, PlayerSelection(player), GetPlayerOutfit(GetPlayerData(player))->fields.ColorId).Process();
-
-                    // 2. Impostor hits THEMSELVES -> triggers FailedProtected shield shatter with zero deaths
-                    //app::PlayerControl_RpcMurderPlayer(player, player, false, nullptr);
-                    app::PlayerControl_MurderPlayer(player, player, app::MurderResultFlags__Enum::FailedProtected, nullptr);
-                }
+              // 2. Impostor hits THEMSELVES -> triggers FailedProtected shield
+              // shatter with zero deaths
+              app::PlayerControl_RpcMurderPlayer(__this, __this, false,
+                                                 nullptr);
+              app::PlayerControl_MurderPlayer(
+                  __this, __this, app::MurderResultFlags__Enum::FailedProtected,
+                  nullptr);
             }
-
-        }
-      };
+          }
+        };
+      }
     }
-}
     //
     try {
         dPlayerControl_fixedUpdateTimer = round(1.f / Time_get_fixedDeltaTime(nullptr));
@@ -1088,36 +1035,11 @@ void dPlayerControl_OnGameStart(PlayerControl* __this, MethodInfo* method) {
     PlayerControl_OnGameStart(__this, method);
 }
 
-void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
-                                    PlayerControl *target,
-                                    bool didSucceed,
-                                    MethodInfo *method) {
-
-    Log.HookDebug("Hook dPlayerControl_RpcMurderPlayer executed", false);
-  /*if (ShieldFarmingAllowed && IsHost()) {
-    PlayerControl_RpcMurderPlayer(__this, target, target->fields.protectedByGuardianId > -1, method);
-    RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
-    return;
-  }*/
-
-    return PlayerControl_RpcMurderPlayer(__this, target, didSucceed, method);
-}
-
 void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, MurderResultFlags__Enum resultFlags, MethodInfo* method)
 {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_MurderPlayer executed", false);
     try {
         if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
-        
-        /*if (ShieldFarmingAllowed && IsHost()) {
-            if (resultFlags == app::MurderResultFlags__Enum::FailedProtected || target->fields.protectedByGuardianId > -1) {
-                RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
-                app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
-            };
-            if(target->fields.protectedByGuardianId == -1) RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
-            return;
-        };*/
-
         if (static_cast<int32_t>(resultFlags) & static_cast<int32_t>(MurderResultFlags__Enum::FailedError)) {
             app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
 
@@ -1313,12 +1235,6 @@ void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target,
 }
 
 void dPlayerControl_CheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method) {
-    /*if (ShieldFarmingAllowed && IsHost()) {
-        if(target->fields.protectedByGuardianId > -1) PlayerControl_CheckMurder(__this, target, method);
-        else RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
-        return;
-    };*/
-
     // NOTE: This is unused in official Innersloth servers under normal protocol (+0)
     if (!IsHost() || IsInLobby()) {
         if (State.SafeMode && State.Enable_SMAC && State.SMAC_CheckMurder) SMAC_OnCheatDetected(__this, "Abnormal Murder Player");
@@ -1425,11 +1341,6 @@ void dPlayerControl_HandleRpc(PlayerControl* __this, uint8_t callId, MessageRead
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_HandleRpc executed", false);
     int32_t pos = reader->fields._position, head = reader->fields.readHead;
     try {
-        if(IsHost()) { 
-          if (callId == (uint8_t)app::RpcCalls__Enum::Exiled || callId == (uint8_t)app::RpcCalls__Enum::ReportDeadBody || callId == (uint8_t)app::RpcCalls__Enum::StartMeeting) {
-            if(ShieldFarmingAllowed) return;
-          }
-        }
         if (State.IgnoreRPCs && callId != (uint8_t)RpcCalls__Enum::CheckName && callId != (uint8_t)RpcCalls__Enum::CheckColor && callId != (uint8_t)RpcCalls__Enum::SendChat)
             return;
         HandleRpc(__this, callId, reader);
@@ -1559,7 +1470,6 @@ void dGameObject_SetActive(GameObject* __this, bool value, MethodInfo* method)
 void dPlayerControl_CmdReportDeadBody(PlayerControl* __this, NetworkedPlayerInfo* target, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_CmdReportDeadBody executed", false);
     try {
-        if(ShieldFarmingAllowed && IsHost()) return;
         if (!State.PanicMode && IsHost() && (State.DisableMeetings || (State.BattleRoyale || State.TaskSpeedrun))) {
             return;
         }
@@ -1573,7 +1483,6 @@ void dPlayerControl_CmdReportDeadBody(PlayerControl* __this, NetworkedPlayerInfo
 void dPlayerControl_RpcStartMeeting(PlayerControl* __this, NetworkedPlayerInfo* target, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_RpcStartMeeting executed", false);
     try {
-        if(ShieldFarmingAllowed && IsHost()) return;
         if (!State.PanicMode && IsHost() && (State.DisableMeetings || (State.BattleRoyale || State.TaskSpeedrun))) {
             return;
         }
