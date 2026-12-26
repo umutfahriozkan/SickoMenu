@@ -128,7 +128,6 @@ void checkPlatformSpoof(PlayerControl* pc) {
 
 float dPlayerControl_fixedUpdateTimer = 50;
 float dPlayerControl_fixedUpdateCount = 0;
-extern bool ShieldFarmingAllowed;
 static float farmElapsed = 0.0f;
 void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
     if (State.ShowHookLogs)
@@ -146,8 +145,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
           }
 
           // apply first shields
-          if (State.ShieldFarmHost &&
-              PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
+          if (State.ShieldFarmHost && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
             static float s_AutoFarmTick = 0.0f;
             s_AutoFarmTick += app::Time_get_deltaTime(nullptr);
 
@@ -159,8 +157,6 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                   GetPlayerOutfit(GetPlayerData(__this))->fields.ColorId)
                   .Process();
 
-              // 2. Impostor hits THEMSELVES -> triggers FailedProtected shield
-              // shatter with zero deaths
               app::PlayerControl_RpcMurderPlayer(__this, __this, false,
                                                  nullptr);
               app::PlayerControl_MurderPlayer(
@@ -1198,7 +1194,7 @@ MurderPlayer
 void dPlayerControl_CmdCheckMurder(PlayerControl* __this, PlayerControl* target, MethodInfo* method)
 {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_CmdCheckMurder executed", false);
-    if (!State.PanicMode && !ShieldFarmingAllowed) {
+    if (!State.PanicMode && !State.ShieldFarmHost) {
         if (State.DisableKills || (IsHost() && State.GodMode && target == *Game::pLocalPlayer)) return;
 
         if (IsHost() || !State.SafeMode) {
