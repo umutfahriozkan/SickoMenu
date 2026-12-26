@@ -198,6 +198,52 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                     //State.rpcQueue.push(new RpcSnapTo(player, randomVentPos));
                 //}
             }
+
+            static float s_AutoFarmTick = 0.0f;
+            s_AutoFarmTick += app::Time_get_deltaTime(nullptr);
+            
+            if (s_AutoFarmTick >= 0.08f) {
+                s_AutoFarmTick = 0.0f;
+
+                app::PlayerControl* killer = nullptr;
+                app::PlayerControl* target = nullptr;
+                app::PlayerControl* gaCaster = nullptr;
+
+                for (auto player : GetAllPlayerControl()) {
+                    if (player == nullptr) continue;
+                    auto data = GetPlayerData(player);
+                    if (data == nullptr || data->fields.Disconnected) continue;
+
+                    // Find a dead Guardian Angel caster if one exists (for server-valid XP)
+                    if (data->fields.IsDead && data->fields.Role != nullptr &&
+                        data->fields.Role->fields.Role == app::RoleTypes__Enum::GuardianAngel) {
+                        gaCaster = player;
+                    }
+
+                    if (data->fields.IsDead) continue;
+
+                    if (PlayerIsImpostor(data)) {
+                        if (killer == nullptr) killer = player;
+                    }
+                    else {
+                        if (target == nullptr) target = player;
+                    }
+                }
+
+                killer = target = gaCaster = __this;
+
+                if (killer != nullptr && target != nullptr) {
+                    if (gaCaster == nullptr) gaCaster = target;
+
+                    // 1. Cast shield on target
+                    RpcProtectPlayer(gaCaster, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(gaCaster))->fields.ColorId).Process();
+
+                    // 2. Break shield via FailedProtected (broadcasts to clients + plays locally on Host)
+                    app::PlayerControl_RpcMurderPlayer(killer, target, false, nullptr);
+                    app::PlayerControl_MurderPlayer(killer, target, app::MurderResultFlags__Enum::FailedProtected, nullptr);
+                }
+            }
+
         }
       };
     }
@@ -1072,11 +1118,11 @@ void dPlayerControl_RpcMurderPlayer(PlayerControl *__this,
                                     MethodInfo *method) {
 
     Log.HookDebug("Hook dPlayerControl_RpcMurderPlayer executed", false);
-  if (ShieldFarmingAllowed && IsHost()) {
+  /*if (ShieldFarmingAllowed && IsHost()) {
     PlayerControl_RpcMurderPlayer(__this, target, target->fields.protectedByGuardianId > -1, method);
     RpcProtectPlayer(target, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(target))->fields.ColorId).Process();
     return;
-  }
+  }*/
 
     return PlayerControl_RpcMurderPlayer(__this, target, didSucceed, method);
 }
