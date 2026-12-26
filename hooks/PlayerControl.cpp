@@ -205,42 +205,17 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
             if (s_AutoFarmTick >= 0.08f) {
                 s_AutoFarmTick = 0.0f;
 
-                app::PlayerControl* killer = nullptr;
-                app::PlayerControl* target = nullptr;
-                app::PlayerControl* gaCaster = nullptr;
-
                 for (auto player : GetAllPlayerControl()) {
                     if (player == nullptr) continue;
                     auto data = GetPlayerData(player);
-                    if (data == nullptr || data->fields.Disconnected) continue;
-
-                    // Find a dead Guardian Angel caster if one exists (for server-valid XP)
-                    if (data->fields.IsDead && data->fields.Role != nullptr &&
-                        data->fields.Role->fields.Role == app::RoleTypes__Enum::GuardianAngel) {
-                        gaCaster = player;
-                    }
-
-                    if (data->fields.IsDead) continue;
-
-                    if (PlayerIsImpostor(data)) {
-                        if (killer == nullptr) killer = player;
-                    }
-                    else {
-                        if (target == nullptr) target = player;
-                    }
-                }
-
-                killer = target = gaCaster = __this;
-
-                if (killer != nullptr && target != nullptr) {
-                    if (gaCaster == nullptr) gaCaster = target;
+                    if (data == nullptr || data->fields.Disconnected || data->fields.IsDead) continue;
 
                     // 1. Cast shield on target
-                    RpcProtectPlayer(gaCaster, PlayerSelection(target), GetPlayerOutfit(GetPlayerData(gaCaster))->fields.ColorId).Process();
+                    RpcProtectPlayer(player, PlayerSelection(player), GetPlayerOutfit(GetPlayerData(player))->fields.ColorId).Process();
 
                     // 2. Break shield via FailedProtected (broadcasts to clients + plays locally on Host)
-                    app::PlayerControl_RpcMurderPlayer(killer, target, false, nullptr);
-                    app::PlayerControl_MurderPlayer(killer, target, app::MurderResultFlags__Enum::FailedProtected, nullptr);
+                    app::PlayerControl_RpcMurderPlayer(player, player, false, nullptr);
+                    app::PlayerControl_MurderPlayer(player, player, app::MurderResultFlags__Enum::FailedProtected, nullptr);
                 }
             }
 
