@@ -139,7 +139,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
       } else {
         farmElapsed += app::Time_get_deltaTime(nullptr);
         if (State.ShieldFarmHost) {
-          if (farmElapsed >= 60.0f) {
+          if (farmElapsed >= 30.0f) {
             farmElapsed = 0.0f;
             State.rpcQueue.push(new RpcEndGame(GameOverReason__Enum(2)));
           }
