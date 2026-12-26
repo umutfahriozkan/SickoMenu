@@ -145,7 +145,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
           }
 
           // apply first shields
-          if (State.ShieldFarmHost && PlayerControl_get_CanMove(*Game::pLocalPlayer, NULL)) {
+          if (State.ShieldFarmHost && PlayerControl_get_CanMove(__this, NULL)) {
             static float s_AutoFarmTick = 0.0f;
             s_AutoFarmTick += app::Time_get_deltaTime(nullptr);
 
@@ -153,7 +153,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
               s_AutoFarmTick = 0.0f;
 
               RpcProtectPlayer(
-                  __this, PlayerSelection(player),
+                  __this, PlayerSelection(__this),
                   GetPlayerOutfit(GetPlayerData(__this))->fields.ColorId)
                   .Process();
 

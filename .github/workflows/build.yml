@@ -29,14 +29,26 @@ jobs:
       - name: Add msbuild to PATH
         uses: microsoft/setup-msbuild@v3
 
+      - name: Build SickoMenu.dll
+        shell: bash
+        run: MSBuild.exe -property:Configuration=${{ matrix.configuration }} -property:PlatformToolset=v143 -property:Platform=x64
+
       - name: Build version.dll
         shell: bash
-        run: MSBuild.exe -property:Configuration=${{ matrix.configuration }}_Version -property:PlatformToolset=v143 -property:Platform=x64 -m -graph
+        run: MSBuild.exe -property:Configuration=${{ matrix.configuration }}_Version -property:PlatformToolset=v143 -property:Platform=x64
+
+      - name: Package
+        shell: cmd
+        run: |
+          move /y "${{ matrix.path }}\SickoMenu.dll" SickoMenu.dll
+          move /y "${{ matrix.path }}_Version\version.dll" version.dll
+          tar -caf "${{ matrix.configuration }}.zip" SickoMenu.dll version.dll LICENSE
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          path: ${{ matrix.path }}_Version\version.dll
+          name: ${{ matrix.configuration }}
+          path: ${{ matrix.configuration }}.zip
 
   AutoRelease:
     runs-on: windows-2025
